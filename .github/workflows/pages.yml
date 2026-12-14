@@ -48,6 +48,9 @@ jobs:
 
       - name: پیکربندی Pages
         uses: actions/configure-pages@v5
+        with:
+          # اگر Pages هنوز فعال نشده باشد، خودکار فعال می‌شود
+          enablement: true
 
       - name: آپلود خروجی
         uses: actions/upload-pages-artifact@v3
