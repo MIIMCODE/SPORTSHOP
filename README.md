@@ -20,6 +20,12 @@
 3. آدرس نهایی: https://miimcode.github.io/SPORTSHOP/
 4. اجرای دستی: تب **Actions → Deploy SPORTSHOP to GitHub Pages → Run workflow**.
 
+## فونت‌ها (لوکال، بدون CDN)
+- `fonts/Vazirmatn-Variable.woff2` — فونت فارسی Vazirmatn (نسخه متغیر، وزن ۱۰۰ تا ۹۰۰ در یک فایل ۱۰۹KB)
+- `fonts/material-symbols-rounded-subset.woff2` — آیکون‌های Material Symbols فقط برای ۴۸ آیکون استفاده‌شده (۶۵KB به‌جای ۴.۵MB)
+- هر دو با `preload` و `font-display:swap` بارگذاری می‌شوند و باکس آیکون `font-display:block` دارد
+- افزودن آیکون جدید: `python3 scripts/subset_icons.py` (نیاز به `pip install fonttools brotli`)
+
 ## برند و لوگو
 - `img/brand/logo-mark.png` — نشان اصلی (۵۱۲×۵۱۲، شفاف)
 - `img/brand/logo.png` — لوگوی افقی (نشان + SPORTSHOP)

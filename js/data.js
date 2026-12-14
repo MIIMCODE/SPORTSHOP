@@ -5,7 +5,7 @@ const CATEGORIES = [
   { key: 'basketball', name: 'بسکتبال', icon: 'sports_basketball', desc: 'توپ، حلقه، کفش بسکتبال', img: 'https://images.unsplash.com/photo-1546519638-68e109498ffc?q=80&w=700&auto=format&fit=crop' },
   { key: 'running', name: 'دویدن و هوازی', icon: 'directions_run', desc: 'کفش رانینگ، ساعت ورزشی، تردمیل', img: 'https://images.unsplash.com/photo-1552674605-db6ffd4facb5?q=80&w=700&auto=format&fit=crop' },
   { key: 'yoga', name: 'یوگا و پیلاتس', icon: 'self_improvement', desc: 'تشک، بلوک، فوم رول و لوازم یوگا', img: 'https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?q=80&w=700&auto=format&fit=crop' },
-  { key: 'outdoor', name: 'کمپینگ و فضای باز', icon: 'tent', desc: 'چادر، کوله‌پشتی، دوچرخه', img: 'https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?q=80&w=700&auto=format&fit=crop' },
+  { key: 'outdoor', name: 'کمپینگ و فضای باز', icon: 'camping', desc: 'چادر، کوله‌پشتی، دوچرخه', img: 'https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?q=80&w=700&auto=format&fit=crop' },
 ];
 
 const SEED_PRODUCTS = [
