@@ -7,64 +7,70 @@ on:
       - arena/7a50a558-sportshop
   workflow_dispatch:
 
-# اجازه‌های لازم برای انتشار روی GitHub Pages
 permissions:
   contents: read
   pages: write
   id-token: write
 
-# فقط یک انتشار هم‌زمان؛ انتشار جدید جای قبلی را می‌گیرد
 concurrency:
   group: pages
   cancel-in-progress: true
 
 jobs:
   build:
-    name: ساخت و بررسی سایت
+    name: Build site
     runs-on: ubuntu-latest
+    outputs:
+      pages_ready: ${{ steps.pages.outcome == 'success' }}
     steps:
-      - name: دریافت کد
+      - name: Checkout
         uses: actions/checkout@v4
 
-      - name: بررسی سینتکس جاوااسکریپت
+      - name: Check JavaScript syntax
         run: |
           node --check js/app.js
           node --check js/data.js
-          echo "✅ سینتکس JS سالم است"
 
-      - name: بررسی فایل‌های ضروری
+      - name: Check required files
         run: |
           for f in index.html css/style.css js/app.js js/data.js; do
-            test -s "$f" || { echo "❌ فایل $f پیدا نشد"; exit 1; }
-            echo "✅ $f"
+            test -s "$f" || { echo "Missing $f"; exit 1; }
           done
 
-      - name: آماده‌سازی خروجی
+      - name: Prepare static output
         run: |
           mkdir -p _site
           cp -r index.html css js _site/
           touch _site/.nojekyll
           du -sh _site
 
-      - name: پیکربندی Pages
+      - name: Setup Pages
+        id: pages
         uses: actions/configure-pages@v5
         with:
-          # اگر Pages هنوز فعال نشده باشد، خودکار فعال می‌شود
           enablement: true
+        continue-on-error: true
 
-      - name: آپلود خروجی
+      - name: Pages not enabled
+        if: steps.pages.outcome != 'success'
+        run: |
+          echo "::warning::GitHub Pages is not enabled for this repository yet. Open Settings > Pages and set Source to 'GitHub Actions', then re-run this workflow."
+
+      - name: Upload artifact
+        if: steps.pages.outcome == 'success'
         uses: actions/upload-pages-artifact@v3
         with:
           path: _site
 
   deploy:
-    name: انتشار آنلاین
+    name: Deploy to GitHub Pages
     needs: build
+    if: needs.build.outputs.pages_ready == 'true'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: انتشار روی GitHub Pages
+      - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v4
