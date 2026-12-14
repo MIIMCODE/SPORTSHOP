@@ -1,11 +1,11 @@
 // داده‌های SPORTSHOP
 const CATEGORIES = [
-  { key: 'fitness', name: 'بدنسازی و فیتنس', icon: '🏋️', desc: 'دمبل، هالتر، تجهیزات باشگاهی', img: 'https://images.unsplash.com/photo-1517836357463-d25dfeac3438?q=80&w=700&auto=format&fit=crop' },
-  { key: 'football', name: 'فوتبال', icon: '⚽', desc: 'توپ، کفش، لباس و لوازم فوتبال', img: 'https://images.unsplash.com/photo-1579952363873-27f3bade9f55?q=80&w=700&auto=format&fit=crop' },
-  { key: 'basketball', name: 'بسکتبال', icon: '🏀', desc: 'توپ، حلقه، کفش بسکتبال', img: 'https://images.unsplash.com/photo-1546519638-68e109498ffc?q=80&w=700&auto=format&fit=crop' },
-  { key: 'running', name: 'دویدن و هوازی', icon: '🏃', desc: 'کفش رانینگ، ساعت ورزشی، تردمیل', img: 'https://images.unsplash.com/photo-1552674605-db6ffd4facb5?q=80&w=700&auto=format&fit=crop' },
-  { key: 'yoga', name: 'یوگا و پیلاتس', icon: '🧘', desc: 'تشک، بلوک، فوم رول و لوازم یوگا', img: 'https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?q=80&w=700&auto=format&fit=crop' },
-  { key: 'outdoor', name: 'کمپینگ و فضای باز', icon: '⛺', desc: 'چادر، کوله‌پشتی، دوچرخه', img: 'https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?q=80&w=700&auto=format&fit=crop' },
+  { key: 'fitness', name: 'بدنسازی و فیتنس', icon: 'fitness_center', desc: 'دمبل، هالتر، تجهیزات باشگاهی', img: 'https://images.unsplash.com/photo-1517836357463-d25dfeac3438?q=80&w=700&auto=format&fit=crop' },
+  { key: 'football', name: 'فوتبال', icon: 'sports_soccer', desc: 'توپ، کفش، لباس و لوازم فوتبال', img: 'https://images.unsplash.com/photo-1579952363873-27f3bade9f55?q=80&w=700&auto=format&fit=crop' },
+  { key: 'basketball', name: 'بسکتبال', icon: 'sports_basketball', desc: 'توپ، حلقه، کفش بسکتبال', img: 'https://images.unsplash.com/photo-1546519638-68e109498ffc?q=80&w=700&auto=format&fit=crop' },
+  { key: 'running', name: 'دویدن و هوازی', icon: 'directions_run', desc: 'کفش رانینگ، ساعت ورزشی، تردمیل', img: 'https://images.unsplash.com/photo-1552674605-db6ffd4facb5?q=80&w=700&auto=format&fit=crop' },
+  { key: 'yoga', name: 'یوگا و پیلاتس', icon: 'self_improvement', desc: 'تشک، بلوک، فوم رول و لوازم یوگا', img: 'https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?q=80&w=700&auto=format&fit=crop' },
+  { key: 'outdoor', name: 'کمپینگ و فضای باز', icon: 'tent', desc: 'چادر، کوله‌پشتی، دوچرخه', img: 'https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?q=80&w=700&auto=format&fit=crop' },
 ];
 
 const SEED_PRODUCTS = [

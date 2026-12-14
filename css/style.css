@@ -1,4 +1,57 @@
 /* SPORTSHOP - سبک ورزشی جسورانه */
+
+/* آیکون‌های گوگل Material Symbols */
+.material-symbols-rounded{
+  font-family:'Material Symbols Rounded';
+  font-weight:normal;font-style:normal;font-size:22px;line-height:1;
+  letter-spacing:normal;text-transform:none;display:inline-block;
+  white-space:nowrap;word-wrap:normal;direction:ltr;
+  -webkit-font-smoothing:antialiased;
+  font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;
+  vertical-align:middle;user-select:none;flex:0 0 auto;
+}
+.material-symbols-rounded.fill{font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24}
+.logo-icon .material-symbols-rounded{font-size:26px;color:#fff}
+.icon-btn .material-symbols-rounded{font-size:22px}
+.hamburger .material-symbols-rounded{font-size:26px}
+.search-box .material-symbols-rounded{font-size:20px;color:var(--muted)}
+.trust-item>span .material-symbols-rounded{font-size:30px;color:var(--orange2)}
+.why-card>span .material-symbols-rounded{font-size:42px;color:var(--orange2)}
+.cat-icon .material-symbols-rounded{font-size:34px;color:#fff}
+.empty-icon .material-symbols-rounded{font-size:56px;color:var(--muted)}
+.success-icon .material-symbols-rounded{font-size:72px;color:var(--green)}
+.p-wish .material-symbols-rounded{font-size:20px}
+.review-stars .material-symbols-rounded{font-size:18px;color:#ffb400}
+.p-rate .material-symbols-rounded{font-size:16px;color:#ffb400}
+.btn .material-symbols-rounded{font-size:19px}
+.hero-card.float .material-symbols-rounded{font-size:26px;color:var(--orange2)}
+.topbar .material-symbols-rounded{font-size:16px}
+.footer p .material-symbols-rounded{font-size:16px;color:var(--orange2)}
+.socials .material-symbols-rounded{font-size:16px}
+.flash-badge .material-symbols-rounded{font-size:16px}
+.hero-tag .material-symbols-rounded{font-size:16px}
+.news-box h2 .material-symbols-rounded{font-size:30px}
+.drawer-head h3 .material-symbols-rounded,.modal-head h3 .material-symbols-rounded{font-size:22px;color:var(--orange2)}
+.order-meta .material-symbols-rounded{font-size:15px}
+.admin-item .material-symbols-rounded{font-size:18px}
+.pd-feats .material-symbols-rounded{font-size:17px;color:var(--green)}
+.pd-stock .material-symbols-rounded{font-size:18px}
+.low-stock .material-symbols-rounded{font-size:14px}
+.toast .material-symbols-rounded{font-size:19px;color:var(--green)}
+.toast.err .material-symbols-rounded{color:var(--red)}
+.co-note .material-symbols-rounded{font-size:15px}
+.marquee-track .material-symbols-rounded{font-size:16px;color:var(--orange)}
+.cat-link .material-symbols-rounded{font-size:15px}
+.fab-cart .material-symbols-rounded{font-size:20px}
+.to-top .material-symbols-rounded{font-size:24px}
+.filter-toggle .material-symbols-rounded{font-size:19px}
+.search-clear .material-symbols-rounded{font-size:15px}
+.close .material-symbols-rounded{font-size:19px}
+.del .material-symbols-rounded{font-size:19px}
+.edit-btn .material-symbols-rounded{font-size:18px}
+.qty button .material-symbols-rounded{font-size:18px}
+.stat-card .material-symbols-rounded{font-size:20px}
+.hero-stats b .material-symbols-rounded{font-size:18px;color:#ffb400}
 :root{
   --bg:#0b0b10; --bg2:#101018; --surface:#16161f; --surface2:#1d1d2a;
   --orange:#ff5c1a; --orange2:#ff8a00; --red:#e63946;
@@ -47,7 +100,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--orange)}
 .header-actions{display:flex;align-items:center;gap:10px}
 .search-box{position:relative}
 .search-box input{width:210px;padding-right:36px;border-radius:30px}
-.search-box span{position:absolute;right:12px;top:50%;transform:translateY(-50%)}
+.search-box>span:not(.search-clear){position:absolute;right:12px;top:50%;transform:translateY(-50%);pointer-events:none;display:grid;place-items:center}
 .icon-btn{position:relative;width:44px;height:44px;border-radius:12px;background:var(--surface);border:1px solid var(--line);font-size:19px;display:grid;place-items:center;transition:.2s}
 .icon-btn:hover{border-color:var(--orange);transform:translateY(-2px)}
 .badge{position:absolute;top:-6px;left:-6px;background:var(--red);color:#fff;font-size:11px;font-weight:800;min-width:20px;height:20px;border-radius:20px;display:grid;place-items:center;padding:0 5px}
@@ -334,3 +387,35 @@ input:focus,select:focus,textarea:focus{border-color:var(--orange)}
   .news-form{flex-direction:column}
   .hero-stats{gap:16px}
 }
+
+/* === آیکون‌های گوگل: هم‌ترازی نهایی === */
+
+.btn .material-symbols-rounded,.filter-toggle .material-symbols-rounded{font-size:19px}
+/* هم‌ترازی آیکون‌ها داخل عناصر */
+.pill,.admin-tab,.fab-cart,.to-top,.close,.del,.edit-btn,.cat-link,.order-meta span,
+.pd-feats li,.pd-stock,.pd-actions .btn,.search-clear,.admin-item .edit-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.hero-stats b{display:inline-flex;align-items:center;gap:5px;justify-content:center}
+.pill,.admin-tab{padding-top:7px;padding-bottom:7px}
+.close,.del,.edit-btn,.search-clear{display:grid;place-items:center;gap:0}
+.search-clear[hidden]{display:none}
+.toast{display:flex;align-items:center;gap:8px}
+.stat-card .material-symbols-rounded{font-size:15px;vertical-align:-3px}
+.admin-tab .material-symbols-rounded{font-size:17px}
+.news-box h2{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
+.why-card>span{display:inline-block;margin-bottom:6px}
+.trust-item>span{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:12px;background:rgba(255,92,26,.1)}
+.cat-icon{display:inline-flex;align-items:center;justify-content:center;width:46px;height:46px;border-radius:12px;background:rgba(255,92,26,.18);border:1px solid rgba(255,92,26,.35);margin-bottom:8px}
+.drawer-head h3,.modal-head h3{display:flex;align-items:center;gap:8px}
+.footer p{display:flex;align-items:center;gap:7px}
+.socials a{display:inline-flex;align-items:center;gap:6px}
+.hero-tag,.flash-badge{display:inline-flex;align-items:center;gap:6px}
+.topbar-inner span{display:inline-flex;align-items:center;gap:6px}
+.p-rate{display:inline-flex;align-items:center;gap:2px}
+.review-stars{display:flex;justify-content:center;gap:1px}
+.pd-stock{margin-bottom:12px}
+.low-stock{display:inline-flex;align-items:center;gap:4px}
+.co-note{display:flex;align-items:center;justify-content:center;gap:6px}
+.stat-card span{display:inline-flex;align-items:center;gap:4px}
+.to-top{display:inline-flex}
+.fab-cart[hidden]{display:none}
+@media(min-width:821px){.filter-toggle{display:none}}

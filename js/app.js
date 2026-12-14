@@ -37,7 +37,7 @@ function findProduct(id) { return allProducts().find(p => p.id === id); }
 function toast(msg, type = 'ok') {
   const t = document.createElement('div');
   t.className = 'toast ' + type;
-  t.textContent = msg;
+  t.innerHTML = msg;
   $('#toasts').appendChild(t);
   setTimeout(() => t.classList.add('show'), 10);
   setTimeout(() => { t.classList.remove('show'); setTimeout(() => t.remove(), 300); }, 3200);
@@ -48,11 +48,11 @@ function renderCategories() {
   $('#catGrid').innerHTML = CATEGORIES.map(c => `
     <button class="cat-card" onclick="filterByCat('${c.key}')">
       <img src="${c.img}" alt="${c.name}" onerror="this.src='https://picsum.photos/seed/${c.key}/700/500'">
-      <div class="cat-overlay"><span class="cat-icon">${c.icon}</span><h3>${c.name}</h3><p>${c.desc}</p><span class="cat-link">مشاهده محصولات ←</span></div>
+      <div class="cat-overlay"><span class="cat-icon"><span class="material-symbols-rounded fill">${c.icon}</span></span><h3>${c.name}</h3><p>${c.desc}</p><span class="cat-link">مشاهده محصولات <span class="material-symbols-rounded">arrow_back</span></span></div>
     </button>`).join('');
   $('#catPills').innerHTML = `<button class="pill ${!filters.cat ? 'active' : ''}" onclick="setCat('')">همه</button>` +
-    CATEGORIES.map(c => `<button class="pill ${filters.cat === c.key ? 'active' : ''}" onclick="setCat('${c.key}')">${c.icon} ${c.name}</button>`).join('');
-  $('#marqueeTrack').innerHTML = (BRANDS.concat(BRANDS)).map(b => `<span>⚡ ${b}</span>`).join('');
+    CATEGORIES.map(c => `<button class="pill ${filters.cat === c.key ? 'active' : ''}" onclick="setCat('${c.key}')"><span class="material-symbols-rounded fill">${c.icon}</span> ${c.name}</button>`).join('');
+  $('#marqueeTrack').innerHTML = (BRANDS.concat(BRANDS)).map(b => `<span><span class="material-symbols-rounded fill">bolt</span> ${b}</span>`).join('');
 }
 function filterByCat(k) { setCat(k); document.getElementById('shop').scrollIntoView({ behavior: 'smooth' }); }
 function setCat(k) { filters.cat = k; renderCategories(); renderProducts(); }
@@ -75,7 +75,7 @@ function getFiltered() {
   return list;
 }
 
-function stars(r) { return '⭐'.repeat(Math.round(r)) + ` <small>(${fa(r)})</small>`; }
+function stars(r) { const n = Math.round(r); let s = ''; for (let i = 0; i < 5; i++) s += i < n ? '<span class="material-symbols-rounded fill">star</span>' : '<span class="material-symbols-rounded">star</span>'; return s + ` <small>(${fa(r)})</small>`; }
 
 let _skeletonTimer = null;
 function renderProducts(withSkeleton = false) {
@@ -101,18 +101,18 @@ function renderProducts(withSkeleton = false) {
         ${off ? `<span class="p-off">-${fa(off)}٪</span>` : ''}
         ${p.stock === 0 ? '<span class="p-out">ناموجود</span>' : ''}
       </div>
-      <button class="p-wish ${wished ? 'on' : ''}" onclick="toggleWish(${p.id})" aria-label="علاقه‌مندی">${wished ? '❤️' : '🤍'}</button>
+      <button class="p-wish ${wished ? 'on' : ''}" onclick="toggleWish(${p.id})" aria-label="علاقه‌مندی">${wished ? '<span class="material-symbols-rounded fill">favorite</span>' : '<span class="material-symbols-rounded">favorite</span>'}</button>
       <div class="p-body">
         <div class="p-meta"><span>${catName(p.cat)}</span><span>${esc(p.brand)}</span></div>
         <h3 onclick="openProduct(${p.id})">${esc(p.name)}</h3>
         <div class="p-rate">${stars(p.rating)} <small>(${fa(p.reviews)} نظر)</small></div>
-        ${low ? `<span class="low-stock">⚠️ فقط ${fa(p.stock)} عدد مونده</span>` : ''}
+        ${low ? `<span class="low-stock"><span class="material-symbols-rounded">warning</span> فقط ${fa(p.stock)} عدد مونده</span>` : ''}
         <div class="p-price">
           ${p.old > p.price ? `<del>${money(p.old)}</del>` : ''}
           <b>${money(p.price)}</b>
         </div>
         <div class="p-actions">
-          <button class="btn btn-primary" ${p.stock === 0 ? 'disabled' : ''} onclick="addToCart(${p.id})">🛒 افزودن به سبد</button>
+          <button class="btn btn-primary" ${p.stock === 0 ? 'disabled' : ''} onclick="addToCart(${p.id})"><span class="material-symbols-rounded">shopping_cart</span> افزودن به سبد</button>
           <button class="btn btn-ghost" onclick="openProduct(${p.id})">جزئیات</button>
         </div>
       </div>
@@ -134,7 +134,7 @@ function renderFlash() {
 function renderReviews() {
   $('#reviewsGrid').innerHTML = REVIEWS.map(r => `
     <div class="review-card">
-      <div class="review-stars">${'⭐'.repeat(r.stars)}</div>
+      <div class="review-stars">${Array.from({length:5},(_,i)=>i<r.stars?'<span class="material-symbols-rounded fill">star</span>':'<span class="material-symbols-rounded">star</span>').join('')}</div>
       <p>«${r.text}»</p>
       <div class="review-user"><span class="avatar">${r.name[0]}</span><div><b>${r.name}</b><small>${r.role}</small></div></div>
     </div>`).join('');
@@ -146,7 +146,7 @@ function addToCart(id, qty = 1) {
   if (!p || p.stock === 0) return toast('این محصول موجود نیست', 'err');
   const item = cart.find(i => i.id === id);
   if (item) item.qty += qty; else cart.push({ id, qty });
-  save(); renderCart(); toast('✅ به سبد خرید اضافه شد');
+  save(); renderCart(); toast('<span class="material-symbols-rounded">check_circle</span> به سبد خرید اضافه شد');
   openCart();
 }
 function changeQty(id, d) {
@@ -172,7 +172,7 @@ function renderCart() {
   const fab = $('#fabCart');
   if (fab) { fab.hidden = t.count === 0; $('#fabCount').textContent = fa(t.count); }
   if (!cart.length) {
-    $('#cartBody').innerHTML = `<div class="empty"><div class="empty-icon">🛒</div><h3>سبد خرید خالیه</h3><p>هنوز چیزی انتخاب نکردی. برو فروشگاه و یه چیزی بردار! 💪</p><button class="btn btn-primary" onclick="closeAll();document.getElementById('shop').scrollIntoView({behavior:'smooth'})">رفتن به فروشگاه</button></div>`;
+    $('#cartBody').innerHTML = `<div class="empty"><div class="empty-icon"><span class="material-symbols-rounded">shopping_cart</span></div><h3>سبد خرید خالیه</h3><p>هنوز چیزی انتخاب نکردی. برو فروشگاه و یه چیزی بردار! <span class="material-symbols-rounded">fitness_center</span></p><button class="btn btn-primary" onclick="closeAll();document.getElementById('shop').scrollIntoView({behavior:'smooth'})">رفتن به فروشگاه</button></div>`;
     $('#cartFoot').innerHTML = '';
     return;
   }
@@ -184,7 +184,7 @@ function renderCart() {
       <div class="ci-info"><b>${p.name}</b><span>${money(p.price)}</span>
         <div class="qty"><button onclick="changeQty(${p.id},-1)">−</button><span>${fa(i.qty)}</span><button onclick="changeQty(${p.id},1)">+</button></div>
       </div>
-      <div class="ci-side"><b>${money(p.price * i.qty)}</b><button class="del" onclick="removeFromCart(${p.id})">🗑️</button></div>
+      <div class="ci-side"><b>${money(p.price * i.qty)}</b><button class="del" onclick="removeFromCart(${p.id})"><span class="material-symbols-rounded">delete</span></button></div>
     </div>`;
   }).join('');
   $('#cartFoot').innerHTML = `
@@ -192,31 +192,31 @@ function renderCart() {
     <div class="totals">
       <div><span>جمع کالاها</span><b>${money(t.sub)}</b></div>
       ${t.discount ? `<div class="green"><span>تخفیف SPORT10</span><b>− ${money(t.discount)}</b></div>` : ''}
-      <div><span>هزینه ارسال</span><b>${t.shipping === 0 ? 'رایگان 🎉' : money(t.shipping)}</b></div>
+      <div><span>هزینه ارسال</span><b>${t.shipping === 0 ? 'رایگان <span class="material-symbols-rounded">celebration</span>' : money(t.shipping)}</b></div>
       <div class="grand"><span>قابل پرداخت</span><b>${money(t.total)}</b></div>
     </div>
-    <button class="btn btn-primary btn-lg w-full" onclick="openCheckout()">ادامه و تسویه حساب ←</button>`;
+    <button class="btn btn-primary btn-lg w-full" onclick="openCheckout()">ادامه و تسویه حساب <span class="material-symbols-rounded">arrow_back</span></button>`;
 }
 function applyPromo() {
   const v = $('#promoInput').value.trim().toUpperCase();
-  if (v && v === (settings.promo || 'SPORT10')) { promoApplied = true; renderCart(); toast(`🎉 کد تخفیف اعمال شد: ${fa(settings.promoPct || 10)}٪ تخفیف`); }
+  if (v && v === (settings.promo || 'SPORT10')) { promoApplied = true; renderCart(); toast(`<span class="material-symbols-rounded">celebration</span> کد تخفیف اعمال شد: ${fa(settings.promoPct || 10)}٪ تخفیف`); }
   else toast('کد تخفیف معتبر نیست', 'err');
 }
 
 // --- علاقه‌مندی ---
 function toggleWish(id) {
   if (wishlist.includes(id)) { wishlist = wishlist.filter(w => w !== id); toast('از علاقه‌مندی‌ها حذف شد'); }
-  else { wishlist.push(id); toast('❤️ به علاقه‌مندی‌ها اضافه شد'); }
+  else { wishlist.push(id); toast('<span class="material-symbols-rounded fill">favorite</span> به علاقه‌مندی‌ها اضافه شد'); }
   save(); renderWish(); renderProducts();
 }
 function renderWish() {
   $('#wishCount').textContent = fa(wishlist.length);
-  if (!wishlist.length) { $('#wishBody').innerHTML = `<div class="empty"><div class="empty-icon">🤍</div><h3>هنوز چیزی رو دوست نداری</h3><p>روی قلب محصولات کلیک کن تا ذخیره بشن.</p></div>`; return; }
+  if (!wishlist.length) { $('#wishBody').innerHTML = `<div class="empty"><div class="empty-icon"><span class="material-symbols-rounded">favorite</span></div><h3>هنوز چیزی رو دوست نداری</h3><p>روی قلب محصولات کلیک کن تا ذخیره بشن.</p></div>`; return; }
   $('#wishBody').innerHTML = wishlist.map(id => {
     const p = findProduct(id); if (!p) return '';
     return `<div class="cart-item"><img src="${p.img}" onerror="this.src='https://picsum.photos/seed/w${p.id}/200/200'">
       <div class="ci-info"><b>${p.name}</b><span>${money(p.price)}</span></div>
-      <div class="ci-side"><button class="btn btn-primary btn-sm" onclick="addToCart(${p.id})">افزودن</button><button class="del" onclick="toggleWish(${p.id})">🗑️</button></div></div>`;
+      <div class="ci-side"><button class="btn btn-primary btn-sm" onclick="addToCart(${p.id})">افزودن</button><button class="del" onclick="toggleWish(${p.id})"><span class="material-symbols-rounded">delete</span></button></div></div>`;
   }).join('');
 }
 
@@ -233,13 +233,13 @@ function openProduct(id) {
         <div class="p-meta"><span>${catName(p.cat)}</span><span>برند: ${p.brand}</span></div>
         <div class="p-rate">${stars(p.rating)} <small>(${fa(p.reviews)} نظر)</small></div>
         <p class="pd-desc">${p.desc}</p>
-        <ul class="pd-feats"><li>✅ ضمانت اصالت کالا</li><li>✅ ۷ روز مهلت بازگشت</li><li>✅ ارسال سریع سراسری</li></ul>
+        <ul class="pd-feats"><li><span class="material-symbols-rounded">check_circle</span> ضمانت اصالت کالا</li><li><span class="material-symbols-rounded">check_circle</span> ۷ روز مهلت بازگشت</li><li><span class="material-symbols-rounded">check_circle</span> ارسال سریع سراسری</li></ul>
         <div class="pd-price">${p.old > p.price ? `<del>${money(p.old)}</del>` : ''}<b>${money(p.price)}</b></div>
-        <div class="pd-stock">${p.stock > 0 ? `🟢 موجود (${fa(p.stock)} عدد در انبار)` : '🔴 ناموجود'}</div>
+        <div class="pd-stock">${p.stock > 0 ? `<span class="material-symbols-rounded">check_circle</span> موجود (${fa(p.stock)} عدد در انبار)` : '<span class="material-symbols-rounded">cancel</span> ناموجود'}</div>
         <div class="pd-actions">
           <div class="qty"><button onclick="pdQty(-1)">−</button><span id="pdQtyVal">۱</span><button onclick="pdQty(1)">+</button></div>
-          <button class="btn btn-primary btn-lg" ${p.stock === 0 ? 'disabled' : ''} onclick="addToCart(${p.id}, +document.getElementById('pdQtyVal').textContent.replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)))">🛒 افزودن به سبد</button>
-          <button class="btn btn-ghost btn-lg" onclick="toggleWish(${p.id})">❤️</button>
+          <button class="btn btn-primary btn-lg" ${p.stock === 0 ? 'disabled' : ''} onclick="addToCart(${p.id}, +document.getElementById('pdQtyVal').textContent.replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)))"><span class="material-symbols-rounded">shopping_cart</span> افزودن به سبد</button>
+          <button class="btn btn-ghost btn-lg" onclick="toggleWish(${p.id})"><span class="material-symbols-rounded fill">favorite</span></button>
         </div>
       </div>
     </div>`;
@@ -269,8 +269,8 @@ function openCheckout() {
         <div><span>هزینه ارسال</span><b>${t.shipping === 0 ? 'رایگان' : money(t.shipping)}</b></div>
         <div class="grand"><span>مبلغ نهایی</span><b>${money(t.total)}</b></div>
       </div>
-      <button class="btn btn-primary btn-lg w-full" type="submit">ثبت سفارش و پرداخت 💳</button>
-      <p class="co-note">🔒 پرداخت شما از طریق درگاه امن بانکی انجام می‌شود.</p>
+      <button class="btn btn-primary btn-lg w-full" type="submit">ثبت سفارش و پرداخت <span class="material-symbols-rounded">credit_card</span></button>
+      <p class="co-note"><span class="material-symbols-rounded">lock</span> پرداخت شما از طریق درگاه امن بانکی انجام می‌شود.</p>
     </form>`;
   showModal('#checkoutModal');
   $('#coForm').addEventListener('submit', e => {
@@ -306,14 +306,14 @@ function openCheckout() {
       cart = []; promoApplied = false; save(); renderCart(); renderProducts();
       $('#checkoutBody').innerHTML = `
         <div class="success">
-          <div class="success-icon">🎉</div>
+          <div class="success-icon"><span class="material-symbols-rounded">celebration</span></div>
           <h3>سفارش شما با موفقیت ثبت شد!</h3>
           <p>شماره سفارش: <b>${order.id}</b></p>
-          <p>مبلغ: <b>${money(order.total)}</b> — ${pay === 'cod' ? 'پرداخت در محل' : 'پرداخت آنلاین انجام شد ✅'}</p>
-          <p class="muted">کد رهگیری برای ${name} پیامک می‌شود. ممنون از خریدتون! 💪</p>
+          <p>مبلغ: <b>${money(order.total)}</b> — ${pay === 'cod' ? 'پرداخت در محل' : 'پرداخت آنلاین انجام شد <span class="material-symbols-rounded">check_circle</span>'}</p>
+          <p class="muted">کد رهگیری برای ${name} پیامک می‌شود. ممنون از خریدتون! <span class="material-symbols-rounded">fitness_center</span></p>
           <div class="pd-actions"><button class="btn btn-primary" onclick="closeAll();openOrders()">مشاهده سفارش‌ها</button><button class="btn btn-ghost" onclick="closeAll()">ادامه خرید</button></div>
         </div>`;
-      toast('🎉 سفارش ثبت شد: ' + order.id);
+      toast('<span class="material-symbols-rounded">celebration</span> سفارش ثبت شد: ' + order.id);
     }, 1800);
   });
 }
@@ -321,12 +321,12 @@ function openCheckout() {
 // --- سفارش‌ها ---
 function openOrders() {
   closeAll();
-  if (!orders.length) { $('#ordersBody').innerHTML = `<div class="empty"><div class="empty-icon">📦</div><h3>هنوز سفارشی نداری</h3><p>اولین سفارشت رو همین الان ثبت کن!</p></div>`; }
+  if (!orders.length) { $('#ordersBody').innerHTML = `<div class="empty"><div class="empty-icon"><span class="material-symbols-rounded">inventory_2</span></div><h3>هنوز سفارشی نداری</h3><p>اولین سفارشت رو همین الان ثبت کن!</p></div>`; }
   else {
     $('#ordersBody').innerHTML = orders.map(o => `
       <div class="order-card">
         <div class="order-head"><b>${o.id}</b><span class="status">${o.status}</span></div>
-        <div class="order-meta"><span>📅 ${o.date}</span><span>👤 ${o.name}</span><span>📞 ${o.phone}</span></div>
+        <div class="order-meta"><span><span class="material-symbols-rounded">calendar_month</span> ${o.date}</span><span><span class="material-symbols-rounded">person</span> ${o.name}</span><span><span class="material-symbols-rounded">call</span> ${o.phone}</span></div>
         <div class="order-items">${o.items.map(i => `<div><span>${i.name} × ${fa(i.qty)}</span><b>${money(i.price * i.qty)}</b></div>`).join('')}</div>
         <div class="order-total"><span>جمع سفارش</span><b>${money(o.total)}</b></div>
       </div>`).join('');
@@ -345,13 +345,13 @@ function adminStats() {
 function openAdmin() {
   closeAll();
   const st = adminStats();
-  const tabs = [['products', '📋 محصولات'], ['orders', '📦 سفارش‌ها'], ['settings', '⚙️ تنظیمات']];
+  const tabs = [['products', '<span class="material-symbols-rounded">receipt_long</span> محصولات'], ['orders', '<span class="material-symbols-rounded">inventory_2</span> سفارش‌ها'], ['settings', '<span class="material-symbols-rounded">tune</span> تنظیمات']];
   let body = `
     <div class="admin-stats">
       <div class="stat-card"><b>${fa(st.products)}</b><span>محصول</span></div>
       <div class="stat-card"><b>${fa(st.orders)}</b><span>سفارش</span></div>
       <div class="stat-card"><b>${money(st.revenue)}</b><span>درآمد کل</span></div>
-      <div class="stat-card"><b>${fa(st.low)}</b><span>کم‌موجودی ⚠️</span></div>
+      <div class="stat-card"><b>${fa(st.low)}</b><span>کم‌موجودی <span class="material-symbols-rounded">warning</span></span></div>
     </div>
     <div class="admin-tabs">${tabs.map(([k, l]) => `<button class="admin-tab ${adminTab === k ? 'active' : ''}" onclick="adminTab='${k}';openAdmin()">${l}</button>`).join('')}</div>`;
   if (adminTab === 'products') body += adminProductsHTML();
@@ -367,7 +367,7 @@ function adminProductsHTML() {
   return `
   <div class="admin-grid">
     <form id="addForm" class="admin-form">
-      <h4>${ep ? '✏️ ویرایش محصول' : '➕ افزودن محصول جدید'}</h4>
+      <h4>${ep ? '<span class="material-symbols-rounded">edit</span> ویرایش محصول' : '<span class="material-symbols-rounded">add</span> افزودن محصول جدید'}</h4>
       <label>نام محصول<input required id="aName" value="${ep ? esc(ep.name) : ''}" placeholder="مثلاً: دمبل ۵ کیلویی"></label>
       <label>برند<input required id="aBrand" value="${ep ? esc(ep.brand) : ''}" placeholder="مثلاً: پاور‌فیت"></label>
       <label>دسته‌بندی<select id="aCat">${CATEGORIES.map(c => `<option value="${c.key}" ${ep && ep.cat === c.key ? 'selected' : ''}>${c.name}</option>`).join('')}</select></label>
@@ -376,26 +376,26 @@ function adminProductsHTML() {
       <label>موجودی<input id="aStock" type="number" min="0" value="${ep ? ep.stock : 10}"></label>
       <label>آدرس عکس (اختیاری)<input id="aImg" value="${ep ? esc(ep.img) : ''}" placeholder="https://..."></label>
       <label>توضیحات<textarea id="aDesc" rows="2">${ep ? esc(ep.desc) : ''}</textarea></label>
-      <button class="btn btn-primary w-full" type="submit">${ep ? '💾 ذخیره تغییرات' : 'افزودن محصول'}</button>
+      <button class="btn btn-primary w-full" type="submit">${ep ? '<span class="material-symbols-rounded">save</span> ذخیره تغییرات' : 'افزودن محصول'}</button>
       ${ep ? '<button class="btn btn-ghost w-full" type="button" onclick="editingId=null;openAdmin()">لغو ویرایش</button>' : ''}
     </form>
     <div class="admin-list">
-      <h4>📋 محصولات (${fa(list.length)})</h4>
-      <input class="admin-search" id="adminSearchInput" placeholder="🔍 جستجو در محصولات..." value="${esc(adminSearch)}">
+      <h4><span class="material-symbols-rounded">receipt_long</span> محصولات (${fa(list.length)})</h4>
+      <input class="admin-search" id="adminSearchInput" placeholder="جستجو در محصولات..." value="${esc(adminSearch)}">
       <div style="max-height:420px;overflow-y:auto">
-      ${list.map(p => `<div class="admin-item"><span>${esc(p.name)} ${p.stock <= 5 ? '<span class="low-stock">کم‌موجودی</span>' : ''}</span><span class="muted">${money(p.price)}</span><button class="edit-btn" onclick="editingId=${p.id};openAdmin()">✏️</button><button class="del" onclick="deleteProduct(${p.id})">🗑️</button></div>`).join('') || '<p class="muted">محصولی پیدا نشد.</p>'}
+      ${list.map(p => `<div class="admin-item"><span>${esc(p.name)} ${p.stock <= 5 ? '<span class="low-stock">کم‌موجودی</span>' : ''}</span><span class="muted">${money(p.price)}</span><button class="edit-btn" onclick="editingId=${p.id};openAdmin()"><span class="material-symbols-rounded">edit</span></button><button class="del" onclick="deleteProduct(${p.id})"><span class="material-symbols-rounded">delete</span></button></div>`).join('') || '<p class="muted">محصولی پیدا نشد.</p>'}
       </div>
     </div>
   </div>`;
 }
 function adminOrdersHTML() {
-  if (!orders.length) return '<div class="empty"><div class="empty-icon">📦</div><h3>هنوز سفارشی ثبت نشده</h3><p>وقتی مشتری خرید کنه، اینجا می‌بینی.</p></div>';
+  if (!orders.length) return '<div class="empty"><div class="empty-icon"><span class="material-symbols-rounded">inventory_2</span></div><h3>هنوز سفارشی ثبت نشده</h3><p>وقتی مشتری خرید کنه، اینجا می‌بینی.</p></div>';
   return orders.map(o => `
     <div class="order-card">
       <div class="order-head"><b>${o.id}</b>
         <select class="order-status-select" onchange="setOrderStatus('${o.id}',this.value)">${ORDER_STATUSES.map(s => `<option ${o.status === s ? 'selected' : ''}>${s}</option>`).join('')}</select>
       </div>
-      <div class="order-meta"><span>📅 ${o.date}</span><span>👤 ${esc(o.name)}</span><span>📞 ${esc(o.phone)}</span></div>
+      <div class="order-meta"><span><span class="material-symbols-rounded">calendar_month</span> ${o.date}</span><span><span class="material-symbols-rounded">person</span> ${esc(o.name)}</span><span><span class="material-symbols-rounded">call</span> ${esc(o.phone)}</span></div>
       <div class="order-items">${o.items.map(i => `<div><span>${esc(i.name)} × ${fa(i.qty)}</span><b>${money(i.price * i.qty)}</b></div>`).join('')}</div>
       <div class="order-total"><span>جمع سفارش</span><b>${money(o.total)}</b></div>
     </div>`).join('');
@@ -403,18 +403,18 @@ function adminOrdersHTML() {
 function adminSettingsHTML() {
   return `
   <form id="setForm" class="admin-form" style="max-width:520px">
-    <h4>⚙️ تنظیمات فروشگاه</h4>
+    <h4><span class="material-symbols-rounded">tune</span> تنظیمات فروشگاه</h4>
     <label>هزینه ارسال (تومان)<input id="sShip" type="number" min="0" value="${settings.shipping}"></label>
     <label>ارسال رایگان از (تومان)<input id="sFree" type="number" min="0" value="${settings.freeFrom}"></label>
     <label>کد تخفیف<input id="sPromo" value="${esc(settings.promo)}"></label>
     <label>درصد تخفیف<input id="sPct" type="number" min="0" max="90" value="${settings.promoPct}"></label>
-    <button class="btn btn-primary w-full" type="submit">💾 ذخیره تنظیمات</button>
+    <button class="btn btn-primary w-full" type="submit"><span class="material-symbols-rounded">save</span> ذخیره تنظیمات</button>
   </form>
   <div style="margin-top:20px;display:grid;gap:10px;max-width:520px">
-    <h4>💾 پشتیبان‌گیری</h4>
-    <button class="btn btn-ghost w-full" onclick="exportData()">⬇️ خروجی گرفتن از داده‌ها (JSON)</button>
-    <label class="btn btn-ghost w-full" style="cursor:pointer">⬆️ وارد کردن داده‌ها<input type="file" id="importFile" accept=".json" hidden></label>
-    <button class="btn btn-ghost w-full" onclick="resetShop()">↺ بازنشانی کامل فروشگاه</button>
+    <h4><span class="material-symbols-rounded">save</span> پشتیبان‌گیری</h4>
+    <button class="btn btn-ghost w-full" onclick="exportData()"><span class="material-symbols-rounded">download</span> خروجی گرفتن از داده‌ها (JSON)</button>
+    <label class="btn btn-ghost w-full" style="cursor:pointer"><span class="material-symbols-rounded">upload</span> وارد کردن داده‌ها<input type="file" id="importFile" accept=".json" hidden></label>
+    <button class="btn btn-ghost w-full" onclick="resetShop()"><span class="material-symbols-rounded">restart_alt</span> بازنشانی کامل فروشگاه</button>
   </div>`;
 }
 function bindAdmin() {
@@ -431,10 +431,10 @@ function bindAdmin() {
       const base = seed ? { ...seed, ...data } : { ...findProduct(editingId), ...data };
       customProducts = customProducts.filter(p => p.id !== editingId && !(p.id === editingId && p._deleted));
       customProducts.unshift(base); editingId = null;
-      toast('✅ محصول ویرایش شد');
+      toast('<span class="material-symbols-rounded">check_circle</span> محصول ویرایش شد');
     } else {
       customProducts.unshift({ id: Date.now(), rating: 4.5, reviews: 0, badge: 'جدید', ...data });
-      toast('✅ محصول جدید اضافه شد');
+      toast('<span class="material-symbols-rounded">check_circle</span> محصول جدید اضافه شد');
     }
     save(); renderProducts(); renderFlash(); openAdmin();
   });
@@ -444,13 +444,13 @@ function bindAdmin() {
   if (sf) sf.addEventListener('submit', e => {
     e.preventDefault();
     settings = { shipping: +$('#sShip').value || 0, freeFrom: +$('#sFree').value || 0, promo: $('#sPromo').value.trim().toUpperCase() || 'SPORT10', promoPct: +$('#sPct').value || 0 };
-    save(); renderCart(); toast('✅ تنظیمات ذخیره شد');
+    save(); renderCart(); toast('<span class="material-symbols-rounded">check_circle</span> تنظیمات ذخیره شد');
   });
   const imp = $('#importFile');
   if (imp) imp.addEventListener('change', e => {
     const file = e.target.files[0]; if (!file) return;
     const r = new FileReader();
-    r.onload = () => { try { const d = JSON.parse(r.result); if (d.customProducts) customProducts = d.customProducts; if (d.orders) orders = d.orders; if (d.settings) settings = d.settings; save(); renderProducts(); renderCart(); openAdmin(); toast('✅ داده‌ها وارد شد'); } catch { toast('فایل نامعتبر است', 'err'); } };
+    r.onload = () => { try { const d = JSON.parse(r.result); if (d.customProducts) customProducts = d.customProducts; if (d.orders) orders = d.orders; if (d.settings) settings = d.settings; save(); renderProducts(); renderCart(); openAdmin(); toast('<span class="material-symbols-rounded">check_circle</span> داده‌ها وارد شد'); } catch { toast('فایل نامعتبر است', 'err'); } };
     r.readAsText(file);
   });
 }
@@ -458,7 +458,7 @@ function setOrderStatus(id, status) { const o = orders.find(x => x.id === id); i
 function exportData() {
   const blob = new Blob([JSON.stringify({ customProducts, orders, settings }, null, 2)], { type: 'application/json' });
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'sportshop-backup.json'; a.click();
-  toast('⬇️ فایل پشتیبان دانلود شد');
+  toast('<span class="material-symbols-rounded">download</span> فایل پشتیبان دانلود شد');
 }
 function deleteProduct(id) {
   if (!confirm('مطمئنی می‌خوای این محصول رو حذف کنی؟')) return;
@@ -509,7 +509,7 @@ $('#hamburger').addEventListener('click', () => $('#nav').classList.toggle('open
 $$('#nav a').forEach(a => a.addEventListener('click', () => $('#nav').classList.remove('open')));
 $('#filterToggle').addEventListener('click', () => $('#filtersPanel').classList.toggle('open'));
 $('#toTop').addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
-$('#newsForm').addEventListener('submit', e => { e.preventDefault(); toast('🎉 عضویتت ثبت شد! کد تخفیف: ' + (settings.promo || 'SPORT10')); $('#newsEmail').value = ''; });
+$('#newsForm').addEventListener('submit', e => { e.preventDefault(); toast('<span class="material-symbols-rounded">celebration</span> عضویتت ثبت شد! کد تخفیف: ' + (settings.promo || 'SPORT10')); $('#newsEmail').value = ''; });
 
 // اسکرول‌اسپای + دکمه بازگشت به بالا
 const spySections = ['home', 'shop', 'categories', 'why', 'reviews', 'contact'];
