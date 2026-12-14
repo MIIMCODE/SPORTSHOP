@@ -14,6 +14,12 @@
 - ذخیره‌سازی در مرورگر (localStorage) — بدون نیاز به سرور
 - آیکون‌ها: **Material Symbols Rounded** گوگل (بدون ایموجی) + فونت Vazirmatn
 
+## انتشار آنلاین (GitHub Pages)
+1. یک‌بار در **Settings → Pages** گزینه **Source** را روی **GitHub Actions** بگذارید.
+2. از آن به بعد هر push روی `main` سایت را خودکار منتشر می‌کند (`.github/workflows/pages.yml`).
+3. آدرس نهایی: https://miimcode.github.io/SPORTSHOP/
+4. اجرای دستی: تب **Actions → Deploy SPORTSHOP to GitHub Pages → Run workflow**.
+
 ## اجرا
 ```bash
 python3 -m http.server 8000
