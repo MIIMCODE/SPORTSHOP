@@ -20,6 +20,13 @@
 3. آدرس نهایی: https://miimcode.github.io/SPORTSHOP/
 4. اجرای دستی: تب **Actions → Deploy SPORTSHOP to GitHub Pages → Run workflow**.
 
+## برند و لوگو
+- `img/brand/logo-mark.png` — نشان اصلی (۵۱۲×۵۱۲، شفاف)
+- `img/brand/logo.png` — لوگوی افقی (نشان + SPORTSHOP)
+- `img/brand/favicon.ico` + `icon-16/32/48/180/192/512.png` + `apple-touch-icon.png` — آیکون‌های مرورگر و موبایل
+- `img/brand/og-image.jpg` — تصویر پیش‌نمایش اشتراک‌گذاری (۱۲۰۰×۶۳۰)
+- `site.webmanifest` — تنظیمات PWA (نصب روی صفحه اصلی موبایل)
+
 ## تصاویر
 همه تصاویر با هوش مصنوعی ساخته شده‌اند و داخل ریپو نگهداری می‌شوند:
 - `img/hero.jpg` — تصویر هیرو
