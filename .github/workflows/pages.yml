@@ -1,0 +1,76 @@
+name: Deploy SPORTSHOP to GitHub Pages
+
+on:
+  push:
+    branches:
+      - main
+      - arena/7a50a558-sportshop
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build site
+    runs-on: ubuntu-latest
+    outputs:
+      pages_ready: ${{ steps.pages.outcome == 'success' }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Check JavaScript syntax
+        run: |
+          node --check js/app.js
+          node --check js/data.js
+
+      - name: Check required files
+        run: |
+          for f in index.html css/style.css js/app.js js/data.js; do
+            test -s "$f" || { echo "Missing $f"; exit 1; }
+          done
+
+      - name: Prepare static output
+        run: |
+          mkdir -p _site
+          cp -r index.html css js _site/
+          touch _site/.nojekyll
+          du -sh _site
+
+      - name: Setup Pages
+        id: pages
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
+        continue-on-error: true
+
+      - name: Pages not enabled
+        if: steps.pages.outcome != 'success'
+        run: |
+          echo "::warning::GitHub Pages is not enabled for this repository yet. Open Settings > Pages and set Source to 'GitHub Actions', then re-run this workflow."
+
+      - name: Upload artifact
+        if: steps.pages.outcome == 'success'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: build
+    if: needs.build.outputs.pages_ready == 'true'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4
