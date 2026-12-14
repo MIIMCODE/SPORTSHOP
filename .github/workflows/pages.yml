@@ -39,7 +39,10 @@ jobs:
       - name: Prepare static output
         run: |
           mkdir -p _site
-          cp -r index.html css js _site/
+          cp -r index.html css js img _site/
+          test -f _site/img/hero.jpg || { echo "hero image missing"; exit 1; }
+          test $(ls _site/img/products | wc -l) -eq 24 || { echo "product images missing"; exit 1; }
+          test $(ls _site/img/categories | wc -l) -eq 6 || { echo "category images missing"; exit 1; }
           touch _site/.nojekyll
           du -sh _site
 
