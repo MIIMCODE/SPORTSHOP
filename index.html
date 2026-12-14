@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SPORTSHOP | فروشگاه لوازم ورزشی</title>
+<meta name="description" content="SPORTSHOP - مرجع تخصصی خرید لوازم ورزشی اصل با ضمانت، ارسال سریع و بهترین قیمت">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏋️</text></svg>">
+</head>
+<body>
+
+<!-- نوار اطلاع‌رسانی -->
+<div class="topbar">
+  <div class="container topbar-inner">
+    <span>🚚 ارسال رایگان برای سفارش‌های بالای ۲ میلیون تومان</span>
+    <span class="topbar-code">کد تخفیف: <b>SPORT10</b> = ۱۰٪ تخفیف</span>
+    <span class="topbar-phone">📞 ۰۲۱-۹۱۰۰۹۱۰۰</span>
+  </div>
+</div>
+
+<!-- هدر -->
+<header class="header" id="header">
+  <div class="container header-inner">
+    <a href="#" class="logo">
+      <span class="logo-icon">⚡</span>
+      <span class="logo-text">SPORT<span>SHOP</span></span>
+    </a>
+    <nav class="nav" id="nav">
+      <a href="#home" class="active">خانه</a>
+      <a href="#shop">فروشگاه</a>
+      <a href="#categories">دسته‌بندی‌ها</a>
+      <a href="#why">چرا ما؟</a>
+      <a href="#reviews">نظرات مشتریان</a>
+      <a href="#contact">تماس با ما</a>
+    </nav>
+    <div class="header-actions">
+      <div class="search-box">
+        <input type="text" id="searchInput" placeholder="جستجوی محصول...">
+        <span>🔍</span>
+      </div>
+      <button class="icon-btn" id="wishlistBtn" title="علاقه‌مندی‌ها">❤️<span class="badge" id="wishCount">۰</span></button>
+      <button class="icon-btn" id="ordersBtn" title="سفارش‌های من">📦</button>
+      <button class="icon-btn cart-btn" id="cartBtn" title="سبد خرید">🛒<span class="badge" id="cartCount">۰</span></button>
+      <button class="hamburger" id="hamburger">☰</button>
+    </div>
+  </div>
+</header>
+
+<!-- هیرو -->
+<section class="hero" id="home">
+  <div class="hero-bg"></div>
+  <div class="container hero-inner">
+    <div class="hero-content">
+      <span class="hero-tag">🏆 مرجع تخصصی لوازم ورزشی اصل</span>
+      <h1>قوی‌تر شو،<br><span class="grad">سریع‌تر بدو،</span><br>بهتر بازی کن</h1>
+      <p>بیش از ۵۰۰۰ محصول اورجینال از برندهای معتبر جهانی — بدنسازی، فوتبال، بسکتبال، دویدن، یوگا و کمپینگ — با ضمانت اصالت و ارسال سریع به سراسر کشور.</p>
+      <div class="hero-cta">
+        <a href="#shop" class="btn btn-primary btn-lg">🛍️ شروع خرید</a>
+        <a href="#categories" class="btn btn-ghost btn-lg">مشاهده دسته‌ها</a>
+      </div>
+      <div class="hero-stats">
+        <div><b>+۵۰۰۰</b><span>محصول</span></div>
+        <div><b>+۲۵هزار</b><span>مشتری وفادار</span></div>
+        <div><b>+۱۲۰</b><span>برند معتبر</span></div>
+        <div><b>۴.۹⭐</b><span>امتیاز مشتریان</span></div>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="hero-card main">
+        <img src="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?q=80&w=900&auto=format&fit=crop" alt="باشگاه ورزشی" onerror="this.src='https://picsum.photos/seed/sport1/900/700'">
+        <div class="hero-card-info">
+          <b>کالکشن جدید ۲۰۲۵</b>
+          <span>تا ۴۰٪ تخفیف ویژه</span>
+        </div>
+      </div>
+      <div class="hero-card float f1">
+        <span>🏋️</span>
+        <div><b>دمبل پرو ۲۴ کیلویی</b><small>۴٬۸۵۰٬۰۰۰ تومان</small></div>
+      </div>
+      <div class="hero-card float f2">
+        <span>⭐</span>
+        <div><b>۴.۹ از ۵</b><small>+۱۲٬۴۰۰ نظر</small></div>
+      </div>
+    </div>
+  </div>
+  <div class="marquee">
+    <div class="marquee-track" id="marqueeTrack"></div>
+  </div>
+</section>
+
+<!-- اعتماد -->
+<section class="trust">
+  <div class="container trust-grid">
+    <div class="trust-item"><span>🚚</span><div><b>ارسال سریع</b><small>تحویل ۱ تا ۳ روز کاری</small></div></div>
+    <div class="trust-item"><span>✅</span><div><b>ضمانت اصالت کالا</b><small>۱۰۰٪ اورجینال با گارانتی</small></div></div>
+    <div class="trust-item"><span>↩️</span><div><b>۷ روز بازگشت</b><small>بدون قید و شرط</small></div></div>
+    <div class="trust-item"><span>💳</span><div><b>پرداخت امن</b><small>درگاه بانکی + پرداخت در محل</small></div></div>
+  </div>
+</section>
+
+<!-- دسته‌بندی‌ها -->
+<section class="section" id="categories">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <span class="kicker">دسته‌بندی‌ها</span>
+        <h2>برای هر ورزشی، یه چیزی داریم</h2>
+      </div>
+      <a href="#shop" class="btn btn-ghost">مشاهده همه ←</a>
+    </div>
+    <div class="cat-grid" id="catGrid"></div>
+  </div>
+</section>
+
+<!-- فروش ویژه -->
+<section class="section flash">
+  <div class="container">
+    <div class="flash-box">
+      <div class="flash-info">
+        <span class="flash-badge">🔥 فروش ویژه امروز</span>
+        <h2>تا ۴۰٪ تخفیف روی منتخب محصولات</h2>
+        <p>فرصت محدود! همین امروز سفارش بده و با کد <b>SPORT10</b> ده درصد تخفیف اضافه بگیر.</p>
+        <div class="countdown" id="countdown">
+          <div><b id="cdH">۰۰</b><span>ساعت</span></div>
+          <div><b id="cdM">۰۰</b><span>دقیقه</span></div>
+          <div><b id="cdS">۰۰</b><span>ثانیه</span></div>
+        </div>
+      </div>
+      <div class="flash-products" id="flashProducts"></div>
+    </div>
+  </div>
+</section>
+
+<!-- فروشگاه -->
+<section class="section" id="shop">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <span class="kicker">فروشگاه</span>
+        <h2>محصولات SPORTSHOP</h2>
+      </div>
+      <span class="result-count" id="resultCount"></span>
+    </div>
+
+    <div class="shop-layout">
+      <!-- فیلترها -->
+      <aside class="filters">
+        <div class="filter-box">
+          <h3>دسته‌بندی</h3>
+          <div class="pills" id="catPills"></div>
+        </div>
+        <div class="filter-box">
+          <h3>برند</h3>
+          <select id="brandSelect"><option value="">همه برندها</option></select>
+        </div>
+        <div class="filter-box">
+          <h3>محدوده قیمت</h3>
+          <select id="priceSelect">
+            <option value="">همه قیمت‌ها</option>
+            <option value="0-1000000">زیر ۱ میلیون</option>
+            <option value="1000000-3000000">۱ تا ۳ میلیون</option>
+            <option value="3000000-6000000">۳ تا ۶ میلیون</option>
+            <option value="6000000-999999999">بالای ۶ میلیون</option>
+          </select>
+        </div>
+        <div class="filter-box">
+          <h3>مرتب‌سازی</h3>
+          <select id="sortSelect">
+            <option value="popular">پرفروش‌ترین</option>
+            <option value="newest">جدیدترین</option>
+            <option value="cheap">ارزان‌ترین</option>
+            <option value="expensive">گران‌ترین</option>
+            <option value="rating">بالاترین امتیاز</option>
+          </select>
+        </div>
+        <label class="check"><input type="checkbox" id="onlyDiscount"> فقط تخفیف‌دارها</label>
+        <label class="check"><input type="checkbox" id="onlyAvailable"> فقط موجود</label>
+        <button class="btn btn-ghost w-full" id="clearFilters">حذف فیلترها</button>
+      </aside>
+
+      <!-- گرید محصولات -->
+      <div>
+        <div class="products-grid" id="productsGrid"></div>
+        <div class="empty" id="emptyState" hidden>
+          <div class="empty-icon">🔍</div>
+          <h3>محصولی پیدا نشد</h3>
+          <p>فیلترها رو تغییر بده یا عبارت دیگه‌ای جستجو کن.</p>
+          <button class="btn btn-primary" onclick="clearAllFilters()">نمایش همه محصولات</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- چرا ما -->
+<section class="section dark-sec" id="why">
+  <div class="container">
+    <div class="section-head center">
+      <div>
+        <span class="kicker">چرا SPORTSHOP؟</span>
+        <h2>همراه همیشگی ورزشکاران ایرانی</h2>
+      </div>
+    </div>
+    <div class="why-grid">
+      <div class="why-card"><span>🏅</span><h3>ضمانت اصالت</h3><p>همه محصولات با فاکتور رسمی و گارانتی معتبر عرضه می‌شن. کالای غیراصل = بازگشت وجه کامل.</p></div>
+      <div class="why-card"><span>🎧</span><h3>مشاوره تخصصی رایگان</h3><p>تیم ما از ورزشکاران حرفه‌ایه. قبل از خرید، رایگان مشاوره بگیر و بهترین انتخاب رو داشته باش.</p></div>
+      <div class="why-card"><span>💰</span><h3>بهترین قیمت بازار</h3><p>قیمت رقابتی + تخفیف‌های هفتگی + امکان پرداخت اقساطی ۴ قسطه بدون سود.</p></div>
+      <div class="why-card"><span>📦</span><h3>بسته‌بندی حرفه‌ای</h3><p>بسته‌بندی مقاوم و ایمن برای همه محصولات، با بیمه بار و رهگیری آنلاین سفارش.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- نظرات -->
+<section class="section" id="reviews">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <span class="kicker">نظرات مشتریان</span>
+        <h2>ورزشکاران چی می‌گن؟</h2>
+      </div>
+    </div>
+    <div class="reviews-grid" id="reviewsGrid"></div>
+  </div>
+</section>
+
+<!-- خبرنامه -->
+<section class="section newsletter">
+  <div class="container">
+    <div class="news-box">
+      <h2>📬 عضو خبرنامه شو، ۵٪ تخفیف بگیر</h2>
+      <p>از جدیدترین محصولات و تخفیف‌های ویژه زودتر از همه باخبر شو.</p>
+      <form id="newsForm" class="news-form">
+        <input type="email" required placeholder="ایمیلت رو وارد کن..." id="newsEmail">
+        <button class="btn btn-primary" type="submit">عضویت</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- فوتر -->
+<footer class="footer" id="contact">
+  <div class="container footer-grid">
+    <div>
+      <a href="#" class="logo"><span class="logo-icon">⚡</span><span class="logo-text">SPORT<span>SHOP</span></span></a>
+      <p>مرجع تخصصی فروش لوازم ورزشی اصل از سال ۱۳۹۵. بیش از ۲۵ هزار مشتری وفادار در سراسر ایران.</p>
+      <div class="socials"><a href="#">📸 اینستاگرام</a><a href="#">✈️ تلگرام</a><a href="#">💬 واتساپ</a></div>
+    </div>
+    <div>
+      <h4>دسترسی سریع</h4>
+      <a href="#shop">فروشگاه</a><a href="#categories">دسته‌بندی‌ها</a><a href="#why">درباره ما</a><a href="#reviews">نظرات مشتریان</a>
+    </div>
+    <div>
+      <h4>خدمات مشتریان</h4>
+      <a href="#" onclick="openOrders();return false;">پیگیری سفارش</a>
+      <a href="#" onclick="openCart();return false;">سبد خرید</a>
+      <a href="#" onclick="openAdmin();return false;">مدیریت فروشگاه</a>
+      <a href="#">شرایط بازگشت کالا</a>
+    </div>
+    <div>
+      <h4>تماس با ما</h4>
+      <p>📍 تهران، خیابان ولیعصر، مجتمع ورزشی اسپرت‌شاپ، طبقه همکف</p>
+      <p>📞 ۰۲۱-۹۱۰۰۹۱۰۰</p>
+      <p>✉️ info@sportshop.ir</p>
+      <p>🕐 شنبه تا پنجشنبه: ۹ صبح تا ۹ شب</p>
+    </div>
+  </div>
+  <div class="footer-bottom">© ۲۰۲۵ SPORTSHOP — تمامی حقوق محفوظ است. ساخته‌شده با ❤️ برای ورزشکاران ایران</div>
+</footer>
+
+<!-- سبد خرید -->
+<div class="overlay" id="overlay"></div>
+<aside class="drawer" id="cartDrawer">
+  <div class="drawer-head">
+    <h3>🛒 سبد خرید <span id="drawerCount"></span></h3>
+    <button class="close" onclick="closeAll()">✕</button>
+  </div>
+  <div class="drawer-body" id="cartBody"></div>
+  <div class="drawer-foot" id="cartFoot"></div>
+</aside>
+
+<!-- علاقه‌مندی‌ها -->
+<aside class="drawer" id="wishDrawer">
+  <div class="drawer-head"><h3>❤️ علاقه‌مندی‌ها</h3><button class="close" onclick="closeAll()">✕</button></div>
+  <div class="drawer-body" id="wishBody"></div>
+</aside>
+
+<!-- سفارش‌های من -->
+<div class="modal" id="ordersModal">
+  <div class="modal-box">
+    <div class="modal-head"><h3>📦 سفارش‌های من</h3><button class="close" onclick="closeAll()">✕</button></div>
+    <div class="modal-body" id="ordersBody"></div>
+  </div>
+</div>
+
+<!-- جزئیات محصول -->
+<div class="modal" id="productModal">
+  <div class="modal-box wide">
+    <div class="modal-head"><h3 id="pmTitle">جزئیات محصول</h3><button class="close" onclick="closeAll()">✕</button></div>
+    <div class="modal-body" id="productBody"></div>
+  </div>
+</div>
+
+<!-- تسویه حساب -->
+<div class="modal" id="checkoutModal">
+  <div class="modal-box wide">
+    <div class="modal-head"><h3>💳 تسویه حساب</h3><button class="close" onclick="closeAll()">✕</button></div>
+    <div class="modal-body" id="checkoutBody"></div>
+  </div>
+</div>
+
+<!-- مدیریت -->
+<div class="modal" id="adminModal">
+  <div class="modal-box wide">
+    <div class="modal-head"><h3>⚙️ مدیریت فروشگاه</h3><button class="close" onclick="closeAll()">✕</button></div>
+    <div class="modal-body" id="adminBody"></div>
+  </div>
+</div>
+
+<div class="toasts" id="toasts"></div>
+
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
