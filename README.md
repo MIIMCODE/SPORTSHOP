@@ -20,6 +20,14 @@
 3. آدرس نهایی: https://miimcode.github.io/SPORTSHOP/
 4. اجرای دستی: تب **Actions → Deploy SPORTSHOP to GitHub Pages → Run workflow**.
 
+## تصاویر
+همه تصاویر با هوش مصنوعی ساخته شده‌اند و داخل ریپو نگهداری می‌شوند:
+- `img/hero.jpg` — تصویر هیرو
+- `img/categories/*.jpg` — بنر ۶ دسته‌بندی
+- `img/products/p{id}.jpg` — عکس محصولات (مطابق `id` در `js/data.js`)
+
+اگر تصویری موجود نباشد، سایت خودکار به تصویر آنلاین ذخیره‌شده در `data.js` برمی‌گردد.
+
 ## اجرا
 ```bash
 python3 -m http.server 8000
