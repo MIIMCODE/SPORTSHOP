@@ -274,6 +274,34 @@ input:focus,select:focus,textarea:focus{border-color:var(--orange)}
 .toast.show{transform:translateY(0);opacity:1}
 .toast.err{border-color:var(--red)}
 
+/* === آپدیت مرحله ۱: سرعت و UX === */
+.p-img{aspect-ratio:4/3}
+.p-img img{opacity:0;transition:opacity .4s,transform .5s}
+.p-img img.loaded{opacity:1}
+.product-card{animation:fadeUp .45s ease both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+.skeleton{background:linear-gradient(90deg,var(--surface) 25%,var(--surface2) 50%,var(--surface) 75%);background-size:200% 100%;animation:shimmer 1.2s infinite;border-radius:var(--radius);height:340px}
+@keyframes shimmer{from{background-position:200% 0}to{background-position:-200% 0}}
+.search-clear{position:absolute;left:8px;top:50%;transform:translateY(-50%);width:26px;height:26px;border-radius:50%;background:var(--surface);border:1px solid var(--line);font-size:12px}
+.filter-toggle{display:none;margin-bottom:16px}
+.fab-cart{position:fixed;bottom:18px;right:18px;z-index:150;background:linear-gradient(135deg,var(--orange),var(--orange2));color:#fff;font-weight:800;padding:14px 20px;border-radius:40px;box-shadow:0 12px 30px rgba(255,92,26,.45);font-size:15px}
+.to-top{position:fixed;bottom:18px;left:18px;z-index:150;width:48px;height:48px;border-radius:50%;background:var(--surface2);border:1px solid var(--line);font-size:20px;opacity:0;pointer-events:none;transition:.3s}
+.to-top.show{opacity:1;pointer-events:auto}
+.to-top:hover{border-color:var(--orange);color:var(--orange2)}
+.low-stock{background:rgba(230,57,70,.15);color:#ff8a8a;padding:2px 10px;border-radius:20px;font-size:12px;font-weight:800}
+.admin-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+.stat-card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;text-align:center}
+.stat-card b{font-size:20px;color:var(--orange2);display:block}
+.stat-card span{font-size:12px;color:var(--muted)}
+.admin-tabs{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.admin-tab{border:1px solid var(--line);background:var(--surface);padding:8px 16px;border-radius:30px;font-weight:700;font-size:13px}
+.admin-tab.active{background:linear-gradient(135deg,var(--orange),var(--orange2));color:#fff;border-color:transparent}
+.admin-search{margin-bottom:12px}
+.admin-item .edit-btn{font-size:13px;color:var(--orange2);font-weight:700}
+.order-status-select{width:auto;padding:6px 10px;font-size:13px}
+:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
 /* ریسپانسیو */
 @media(max-width:1024px){
   .products-grid{grid-template-columns:repeat(2,1fr)}
@@ -283,6 +311,10 @@ input:focus,select:focus,textarea:focus{border-color:var(--orange)}
   .footer-grid{grid-template-columns:1fr 1fr}
 }
 @media(max-width:820px){
+  .filter-toggle{display:inline-flex}
+  .filters{display:none}
+  .filters.open{display:grid}
+  .admin-stats{grid-template-columns:repeat(2,1fr)}
   .hero-inner{grid-template-columns:1fr}
   .hero-card.f1{left:8px}.hero-card.f2{left:8px}
   .flash-box{grid-template-columns:1fr}

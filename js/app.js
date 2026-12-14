@@ -14,12 +14,18 @@ let customProducts = JSON.parse(localStorage.getItem('ss_custom') || '[]');
 let filters = { cat: '', brand: '', price: '', sort: 'popular', search: '', discount: false, available: false };
 let currentProduct = null;
 let promoApplied = false;
+let settings = JSON.parse(localStorage.getItem('ss_settings') || '{"shipping":85000,"freeFrom":2000000,"promo":"SPORT10","promoPct":10}');
+let adminTab = 'products', adminSearch = '', editingId = null;
+
+function debounce(fn, ms) { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; }
+function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 
 function save() {
   localStorage.setItem('ss_cart', JSON.stringify(cart));
   localStorage.setItem('ss_wish', JSON.stringify(wishlist));
   localStorage.setItem('ss_orders', JSON.stringify(orders));
   localStorage.setItem('ss_custom', JSON.stringify(customProducts));
+  localStorage.setItem('ss_settings', JSON.stringify(settings));
 }
 function allProducts() {
   const deleted = new Set(customProducts.filter(c => c._deleted).map(c => c.id));
@@ -71,26 +77,36 @@ function getFiltered() {
 
 function stars(r) { return '⭐'.repeat(Math.round(r)) + ` <small>(${fa(r)})</small>`; }
 
-function renderProducts() {
+let _skeletonTimer = null;
+function renderProducts(withSkeleton = false) {
+  const grid = $('#productsGrid');
+  if (withSkeleton) {
+    grid.innerHTML = '<div class="skeleton"></div>'.repeat(6);
+    clearTimeout(_skeletonTimer);
+    _skeletonTimer = setTimeout(() => renderProducts(false), 280);
+    return;
+  }
   const list = getFiltered();
   $('#resultCount').textContent = `${fa(list.length)} محصول`;
   $('#emptyState').hidden = list.length > 0;
-  $('#productsGrid').innerHTML = list.map(p => {
+  grid.innerHTML = list.map((p, idx) => {
     const off = p.old > p.price ? Math.round((1 - p.price / p.old) * 100) : 0;
     const wished = wishlist.includes(p.id);
+    const low = p.stock > 0 && p.stock <= 5;
     return `
-    <article class="product-card">
+    <article class="product-card" style="animation-delay:${Math.min(idx * 40, 320)}ms">
       <div class="p-img" onclick="openProduct(${p.id})">
-        <img src="${p.img}" alt="${p.name}" loading="lazy" onerror="this.src='https://picsum.photos/seed/p${p.id}/800/600'">
-        ${p.badge ? `<span class="p-badge">${p.badge}</span>` : ''}
+        <img src="${p.img}" alt="${esc(p.name)}" loading="lazy" decoding="async" onload="this.classList.add('loaded')" onerror="this.src='https://picsum.photos/seed/p${p.id}/800/600';this.classList.add('loaded')">
+        ${p.badge ? `<span class="p-badge">${esc(p.badge)}</span>` : ''}
         ${off ? `<span class="p-off">-${fa(off)}٪</span>` : ''}
         ${p.stock === 0 ? '<span class="p-out">ناموجود</span>' : ''}
       </div>
-      <button class="p-wish ${wished ? 'on' : ''}" onclick="toggleWish(${p.id})">${wished ? '❤️' : '🤍'}</button>
+      <button class="p-wish ${wished ? 'on' : ''}" onclick="toggleWish(${p.id})" aria-label="علاقه‌مندی">${wished ? '❤️' : '🤍'}</button>
       <div class="p-body">
-        <div class="p-meta"><span>${catName(p.cat)}</span><span>${p.brand}</span></div>
-        <h3 onclick="openProduct(${p.id})">${p.name}</h3>
+        <div class="p-meta"><span>${catName(p.cat)}</span><span>${esc(p.brand)}</span></div>
+        <h3 onclick="openProduct(${p.id})">${esc(p.name)}</h3>
         <div class="p-rate">${stars(p.rating)} <small>(${fa(p.reviews)} نظر)</small></div>
+        ${low ? `<span class="low-stock">⚠️ فقط ${fa(p.stock)} عدد مونده</span>` : ''}
         <div class="p-price">
           ${p.old > p.price ? `<del>${money(p.old)}</del>` : ''}
           <b>${money(p.price)}</b>
@@ -144,8 +160,8 @@ function removeFromCart(id) { cart = cart.filter(i => i.id !== id); save(); rend
 
 function cartTotals() {
   const sub = cart.reduce((s, i) => { const p = findProduct(i.id); return s + (p ? p.price * i.qty : 0); }, 0);
-  const discount = promoApplied ? Math.round(sub * 0.10) : 0;
-  const shipping = sub === 0 ? 0 : (sub - discount >= 2000000 ? 0 : 85000);
+  const discount = promoApplied ? Math.round(sub * (settings.promoPct || 10) / 100) : 0;
+  const shipping = sub === 0 ? 0 : (sub - discount >= (settings.freeFrom || 2000000) ? 0 : (settings.shipping || 85000));
   return { sub, discount, shipping, total: sub - discount + shipping, count: cart.reduce((s, i) => s + i.qty, 0) };
 }
 
@@ -153,6 +169,8 @@ function renderCart() {
   const t = cartTotals();
   $('#cartCount').textContent = fa(t.count);
   $('#drawerCount').textContent = t.count ? `(${fa(t.count)} کالا)` : '';
+  const fab = $('#fabCart');
+  if (fab) { fab.hidden = t.count === 0; $('#fabCount').textContent = fa(t.count); }
   if (!cart.length) {
     $('#cartBody').innerHTML = `<div class="empty"><div class="empty-icon">🛒</div><h3>سبد خرید خالیه</h3><p>هنوز چیزی انتخاب نکردی. برو فروشگاه و یه چیزی بردار! 💪</p><button class="btn btn-primary" onclick="closeAll();document.getElementById('shop').scrollIntoView({behavior:'smooth'})">رفتن به فروشگاه</button></div>`;
     $('#cartFoot').innerHTML = '';
@@ -181,7 +199,7 @@ function renderCart() {
 }
 function applyPromo() {
   const v = $('#promoInput').value.trim().toUpperCase();
-  if (v === 'SPORT10') { promoApplied = true; renderCart(); toast('🎉 کد تخفیف اعمال شد: ۱۰٪ تخفیف'); }
+  if (v && v === (settings.promo || 'SPORT10')) { promoApplied = true; renderCart(); toast(`🎉 کد تخفیف اعمال شد: ${fa(settings.promoPct || 10)}٪ تخفیف`); }
   else toast('کد تخفیف معتبر نیست', 'err');
 }
 
@@ -260,7 +278,7 @@ function openCheckout() {
     const name = $('#coName').value.trim(), phone = $('#coPhone').value.trim(), addr = $('#coAddr').value.trim(), pay = $('#coPay').value;
     if (!name || !phone || !addr) return toast('همه فیلدها رو پر کن', 'err');
     const promo = $('#coPromo').value.trim().toUpperCase();
-    if (promo === 'SPORT10') promoApplied = true;
+    if (promo && promo === (settings.promo || 'SPORT10')) promoApplied = true;
     const tt = cartTotals();
     const order = {
       id: 'SP-' + Math.floor(100000 + Math.random() * 900000),
@@ -272,8 +290,20 @@ function openCheckout() {
     // پرداخت شبیه‌سازی‌شده
     $('#checkoutBody').innerHTML = `<div class="paying"><div class="spinner"></div><h3>در حال اتصال به درگاه پرداخت...</h3><p>لطفاً صبر کنید</p></div>`;
     setTimeout(() => {
-      orders.unshift(order); save();
-      cart = []; promoApplied = false; save(); renderCart();
+      orders.unshift(order);
+      // کم کردن موجودی
+      order.items.forEach(() => {});
+      cart.forEach(ci => {
+        const p = findProduct(ci.id);
+        if (p) {
+          const seed = SEED_PRODUCTS.find(s => s.id === ci.id);
+          const updated = { ...(seed || p), stock: Math.max(0, (p.stock || 0) - ci.qty) };
+          customProducts = customProducts.filter(x => x.id !== ci.id && !(x.id === ci.id && x._deleted));
+          customProducts.unshift(updated);
+        }
+      });
+      save();
+      cart = []; promoApplied = false; save(); renderCart(); renderProducts();
       $('#checkoutBody').innerHTML = `
         <div class="success">
           <div class="success-icon">🎉</div>
@@ -304,52 +334,142 @@ function openOrders() {
   showModal('#ordersModal');
 }
 
-// --- مدیریت ---
+// --- مدیریت (آپدیت مرحله ۱) ---
+const ORDER_STATUSES = ['در حال پردازش', 'در انتظار پرداخت در محل', 'ارسال شده', 'تحویل داده شده', 'لغو شده'];
+function adminStats() {
+  const list = allProducts();
+  const revenue = orders.reduce((s, o) => s + (o.total || 0), 0);
+  const low = list.filter(p => p.stock <= 5).length;
+  return { products: list.length, orders: orders.length, revenue, low };
+}
 function openAdmin() {
   closeAll();
-  const list = allProducts();
-  $('#adminBody').innerHTML = `
-    <div class="admin-grid">
-      <form id="addForm" class="admin-form">
-        <h4>➕ افزودن محصول جدید</h4>
-        <label>نام محصول<input required id="aName" placeholder="مثلاً: دمبل ۵ کیلویی"></label>
-        <label>برند<input required id="aBrand" placeholder="مثلاً: پاور‌فیت"></label>
-        <label>دسته‌بندی<select id="aCat">${CATEGORIES.map(c => `<option value="${c.key}">${c.name}</option>`).join('')}</select></label>
-        <label>قیمت (تومان)<input required id="aPrice" type="number" min="10000" placeholder="1500000"></label>
-        <label>موجودی<input id="aStock" type="number" min="0" value="10"></label>
-        <label>آدرس عکس (اختیاری)<input id="aImg" placeholder="https://..."></label>
-        <label>توضیحات<textarea id="aDesc" rows="2"></textarea></label>
-        <button class="btn btn-primary w-full" type="submit">افزودن محصول</button>
-        <button class="btn btn-ghost w-full" type="button" onclick="resetShop()">↺ بازنشانی فروشگاه</button>
-      </form>
-      <div class="admin-list">
-        <h4>📋 محصولات فعلی (${fa(list.length)})</h4>
-        ${list.map(p => `<div class="admin-item"><span>${p.name}</span><span class="muted">${money(p.price)}</span><button class="del" onclick="deleteProduct(${p.id})">🗑️</button></div>`).join('')}
-      </div>
-    </div>`;
+  const st = adminStats();
+  const tabs = [['products', '📋 محصولات'], ['orders', '📦 سفارش‌ها'], ['settings', '⚙️ تنظیمات']];
+  let body = `
+    <div class="admin-stats">
+      <div class="stat-card"><b>${fa(st.products)}</b><span>محصول</span></div>
+      <div class="stat-card"><b>${fa(st.orders)}</b><span>سفارش</span></div>
+      <div class="stat-card"><b>${money(st.revenue)}</b><span>درآمد کل</span></div>
+      <div class="stat-card"><b>${fa(st.low)}</b><span>کم‌موجودی ⚠️</span></div>
+    </div>
+    <div class="admin-tabs">${tabs.map(([k, l]) => `<button class="admin-tab ${adminTab === k ? 'active' : ''}" onclick="adminTab='${k}';openAdmin()">${l}</button>`).join('')}</div>`;
+  if (adminTab === 'products') body += adminProductsHTML();
+  else if (adminTab === 'orders') body += adminOrdersHTML();
+  else body += adminSettingsHTML();
+  $('#adminBody').innerHTML = body;
   showModal('#adminModal');
-  $('#addForm').addEventListener('submit', e => {
+  bindAdmin();
+}
+function adminProductsHTML() {
+  const list = allProducts().filter(p => !adminSearch || p.name.includes(adminSearch) || p.brand.includes(adminSearch));
+  const ep = editingId ? findProduct(editingId) : null;
+  return `
+  <div class="admin-grid">
+    <form id="addForm" class="admin-form">
+      <h4>${ep ? '✏️ ویرایش محصول' : '➕ افزودن محصول جدید'}</h4>
+      <label>نام محصول<input required id="aName" value="${ep ? esc(ep.name) : ''}" placeholder="مثلاً: دمبل ۵ کیلویی"></label>
+      <label>برند<input required id="aBrand" value="${ep ? esc(ep.brand) : ''}" placeholder="مثلاً: پاور‌فیت"></label>
+      <label>دسته‌بندی<select id="aCat">${CATEGORIES.map(c => `<option value="${c.key}" ${ep && ep.cat === c.key ? 'selected' : ''}>${c.name}</option>`).join('')}</select></label>
+      <label>قیمت (تومان)<input required id="aPrice" type="number" min="10000" value="${ep ? ep.price : ''}" placeholder="1500000"></label>
+      <label>قیمت قبل از تخفیف (اختیاری)<input id="aOld" type="number" min="0" value="${ep && ep.old ? ep.old : ''}" placeholder="0"></label>
+      <label>موجودی<input id="aStock" type="number" min="0" value="${ep ? ep.stock : 10}"></label>
+      <label>آدرس عکس (اختیاری)<input id="aImg" value="${ep ? esc(ep.img) : ''}" placeholder="https://..."></label>
+      <label>توضیحات<textarea id="aDesc" rows="2">${ep ? esc(ep.desc) : ''}</textarea></label>
+      <button class="btn btn-primary w-full" type="submit">${ep ? '💾 ذخیره تغییرات' : 'افزودن محصول'}</button>
+      ${ep ? '<button class="btn btn-ghost w-full" type="button" onclick="editingId=null;openAdmin()">لغو ویرایش</button>' : ''}
+    </form>
+    <div class="admin-list">
+      <h4>📋 محصولات (${fa(list.length)})</h4>
+      <input class="admin-search" id="adminSearchInput" placeholder="🔍 جستجو در محصولات..." value="${esc(adminSearch)}">
+      <div style="max-height:420px;overflow-y:auto">
+      ${list.map(p => `<div class="admin-item"><span>${esc(p.name)} ${p.stock <= 5 ? '<span class="low-stock">کم‌موجودی</span>' : ''}</span><span class="muted">${money(p.price)}</span><button class="edit-btn" onclick="editingId=${p.id};openAdmin()">✏️</button><button class="del" onclick="deleteProduct(${p.id})">🗑️</button></div>`).join('') || '<p class="muted">محصولی پیدا نشد.</p>'}
+      </div>
+    </div>
+  </div>`;
+}
+function adminOrdersHTML() {
+  if (!orders.length) return '<div class="empty"><div class="empty-icon">📦</div><h3>هنوز سفارشی ثبت نشده</h3><p>وقتی مشتری خرید کنه، اینجا می‌بینی.</p></div>';
+  return orders.map(o => `
+    <div class="order-card">
+      <div class="order-head"><b>${o.id}</b>
+        <select class="order-status-select" onchange="setOrderStatus('${o.id}',this.value)">${ORDER_STATUSES.map(s => `<option ${o.status === s ? 'selected' : ''}>${s}</option>`).join('')}</select>
+      </div>
+      <div class="order-meta"><span>📅 ${o.date}</span><span>👤 ${esc(o.name)}</span><span>📞 ${esc(o.phone)}</span></div>
+      <div class="order-items">${o.items.map(i => `<div><span>${esc(i.name)} × ${fa(i.qty)}</span><b>${money(i.price * i.qty)}</b></div>`).join('')}</div>
+      <div class="order-total"><span>جمع سفارش</span><b>${money(o.total)}</b></div>
+    </div>`).join('');
+}
+function adminSettingsHTML() {
+  return `
+  <form id="setForm" class="admin-form" style="max-width:520px">
+    <h4>⚙️ تنظیمات فروشگاه</h4>
+    <label>هزینه ارسال (تومان)<input id="sShip" type="number" min="0" value="${settings.shipping}"></label>
+    <label>ارسال رایگان از (تومان)<input id="sFree" type="number" min="0" value="${settings.freeFrom}"></label>
+    <label>کد تخفیف<input id="sPromo" value="${esc(settings.promo)}"></label>
+    <label>درصد تخفیف<input id="sPct" type="number" min="0" max="90" value="${settings.promoPct}"></label>
+    <button class="btn btn-primary w-full" type="submit">💾 ذخیره تنظیمات</button>
+  </form>
+  <div style="margin-top:20px;display:grid;gap:10px;max-width:520px">
+    <h4>💾 پشتیبان‌گیری</h4>
+    <button class="btn btn-ghost w-full" onclick="exportData()">⬇️ خروجی گرفتن از داده‌ها (JSON)</button>
+    <label class="btn btn-ghost w-full" style="cursor:pointer">⬆️ وارد کردن داده‌ها<input type="file" id="importFile" accept=".json" hidden></label>
+    <button class="btn btn-ghost w-full" onclick="resetShop()">↺ بازنشانی کامل فروشگاه</button>
+  </div>`;
+}
+function bindAdmin() {
+  const f = $('#addForm');
+  if (f) f.addEventListener('submit', e => {
     e.preventDefault();
-    const np = {
-      id: Date.now(), name: $('#aName').value.trim(), brand: $('#aBrand').value.trim(), cat: $('#aCat').value,
-      price: +$('#aPrice').value, old: 0, rating: 4.5, reviews: 0, stock: +$('#aStock').value || 0,
-      badge: 'جدید', img: $('#aImg').value.trim() || `https://picsum.photos/seed/n${Date.now()}/800/600`, desc: $('#aDesc').value.trim() || 'محصول جدید فروشگاه SPORTSHOP.'
+    const data = {
+      name: $('#aName').value.trim(), brand: $('#aBrand').value.trim(), cat: $('#aCat').value,
+      price: +$('#aPrice').value, old: +$('#aOld').value || 0, stock: +$('#aStock').value || 0,
+      img: $('#aImg').value.trim() || `https://picsum.photos/seed/n${Date.now()}/800/600`, desc: $('#aDesc').value.trim() || 'محصول جدید فروشگاه SPORTSHOP.'
     };
-    customProducts.unshift(np); save(); renderProducts(); renderFlash(); openAdmin();
-    toast('✅ محصول جدید اضافه شد');
+    if (editingId) {
+      const seed = SEED_PRODUCTS.find(p => p.id === editingId);
+      const base = seed ? { ...seed, ...data } : { ...findProduct(editingId), ...data };
+      customProducts = customProducts.filter(p => p.id !== editingId && !(p.id === editingId && p._deleted));
+      customProducts.unshift(base); editingId = null;
+      toast('✅ محصول ویرایش شد');
+    } else {
+      customProducts.unshift({ id: Date.now(), rating: 4.5, reviews: 0, badge: 'جدید', ...data });
+      toast('✅ محصول جدید اضافه شد');
+    }
+    save(); renderProducts(); renderFlash(); openAdmin();
+  });
+  const s = $('#adminSearchInput');
+  if (s) s.addEventListener('input', debounce(e => { adminSearch = e.target.value; openAdmin(); const el = $('#adminSearchInput'); el.focus(); el.setSelectionRange(el.value.length, el.value.length); }, 350));
+  const sf = $('#setForm');
+  if (sf) sf.addEventListener('submit', e => {
+    e.preventDefault();
+    settings = { shipping: +$('#sShip').value || 0, freeFrom: +$('#sFree').value || 0, promo: $('#sPromo').value.trim().toUpperCase() || 'SPORT10', promoPct: +$('#sPct').value || 0 };
+    save(); renderCart(); toast('✅ تنظیمات ذخیره شد');
+  });
+  const imp = $('#importFile');
+  if (imp) imp.addEventListener('change', e => {
+    const file = e.target.files[0]; if (!file) return;
+    const r = new FileReader();
+    r.onload = () => { try { const d = JSON.parse(r.result); if (d.customProducts) customProducts = d.customProducts; if (d.orders) orders = d.orders; if (d.settings) settings = d.settings; save(); renderProducts(); renderCart(); openAdmin(); toast('✅ داده‌ها وارد شد'); } catch { toast('فایل نامعتبر است', 'err'); } };
+    r.readAsText(file);
   });
 }
+function setOrderStatus(id, status) { const o = orders.find(x => x.id === id); if (o) { o.status = status; save(); toast('وضعیت سفارش به‌روز شد'); } }
+function exportData() {
+  const blob = new Blob([JSON.stringify({ customProducts, orders, settings }, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'sportshop-backup.json'; a.click();
+  toast('⬇️ فایل پشتیبان دانلود شد');
+}
 function deleteProduct(id) {
+  if (!confirm('مطمئنی می‌خوای این محصول رو حذف کنی؟')) return;
   customProducts = customProducts.filter(p => p.id !== id);
-  if (SEED_PRODUCTS.find(p => p.id === id)) {
-    // حذف از نمایش با ذخیره در custom به‌عنوان حذف‌شده: ساده‌ترین راه، فیلتر در allProducts
-    customProducts.push({ id, _deleted: true });
-  }
+  if (SEED_PRODUCTS.find(p => p.id === id)) customProducts.push({ id, _deleted: true });
   cart = cart.filter(i => i.id !== id);
   save(); renderProducts(); renderCart(); openAdmin();
   toast('محصول حذف شد');
 }
 function resetShop() {
+  if (!confirm('همه داده‌ها (محصولات، سفارش‌ها، سبد) پاک می‌شه. مطمئنی؟')) return;
   customProducts = []; cart = []; wishlist = []; orders = []; promoApplied = false;
   save(); renderProducts(); renderCart(); renderWish(); openAdmin();
   toast('فروشگاه بازنشانی شد');
@@ -373,18 +493,37 @@ function clearAllFilters() {
   renderCategories(); renderProducts();
 }
 $('#clearFilters').addEventListener('click', clearAllFilters);
-$('#searchInput').addEventListener('input', e => { filters.search = e.target.value; renderProducts(); });
-$('#brandSelect').addEventListener('change', e => { filters.brand = e.target.value; renderProducts(); });
-$('#priceSelect').addEventListener('change', e => { filters.price = e.target.value; renderProducts(); });
-$('#sortSelect').addEventListener('change', e => { filters.sort = e.target.value; renderProducts(); });
-$('#onlyDiscount').addEventListener('change', e => { filters.discount = e.target.checked; renderProducts(); });
-$('#onlyAvailable').addEventListener('change', e => { filters.available = e.target.checked; renderProducts(); });
+const debouncedSearch = debounce(v => { filters.search = v; $('#searchClear').hidden = !v; renderProducts(true); }, 300);
+$('#searchInput').addEventListener('input', e => debouncedSearch(e.target.value));
+$('#searchClear').addEventListener('click', () => { $('#searchInput').value = ''; debouncedSearch(''); });
+$('#brandSelect').addEventListener('change', e => { filters.brand = e.target.value; renderProducts(true); });
+$('#priceSelect').addEventListener('change', e => { filters.price = e.target.value; renderProducts(true); });
+$('#sortSelect').addEventListener('change', e => { filters.sort = e.target.value; renderProducts(true); });
+$('#onlyDiscount').addEventListener('change', e => { filters.discount = e.target.checked; renderProducts(true); });
+$('#onlyAvailable').addEventListener('change', e => { filters.available = e.target.checked; renderProducts(true); });
 $('#cartBtn').addEventListener('click', openCart);
+$('#fabCart').addEventListener('click', openCart);
 $('#wishlistBtn').addEventListener('click', () => { $('#wishDrawer').classList.add('open'); $('#overlay').classList.add('show'); });
 $('#ordersBtn').addEventListener('click', openOrders);
 $('#hamburger').addEventListener('click', () => $('#nav').classList.toggle('open'));
 $$('#nav a').forEach(a => a.addEventListener('click', () => $('#nav').classList.remove('open')));
-$('#newsForm').addEventListener('submit', e => { e.preventDefault(); toast('🎉 عضویتت ثبت شد! کد تخفیف: SPORT10'); $('#newsEmail').value = ''; });
+$('#filterToggle').addEventListener('click', () => $('#filtersPanel').classList.toggle('open'));
+$('#toTop').addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+$('#newsForm').addEventListener('submit', e => { e.preventDefault(); toast('🎉 عضویتت ثبت شد! کد تخفیف: ' + (settings.promo || 'SPORT10')); $('#newsEmail').value = ''; });
+
+// اسکرول‌اسپای + دکمه بازگشت به بالا
+const spySections = ['home', 'shop', 'categories', 'why', 'reviews', 'contact'];
+window.addEventListener('scroll', () => {
+  $('#toTop').classList.toggle('show', window.scrollY > 600);
+  let current = 'home';
+  spySections.forEach(id => { const el = document.getElementById(id); if (el && el.getBoundingClientRect().top <= 140) current = id; });
+  $$('#nav a').forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + current));
+}, { passive: true });
+
+// میانبر صفحه‌کلید: / برای جستجو
+document.addEventListener('keydown', e => {
+  if (e.key === '/' && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) { e.preventDefault(); $('#searchInput').focus(); }
+});
 
 // --- شمارش معکوس ---
 function tick() {
