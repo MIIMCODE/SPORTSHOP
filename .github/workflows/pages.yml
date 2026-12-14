@@ -4,7 +4,6 @@ on:
   push:
     branches:
       - main
-      - arena/7a50a558-sportshop
   workflow_dispatch:
 
 permissions:
