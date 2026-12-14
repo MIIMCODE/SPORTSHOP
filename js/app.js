@@ -4,6 +4,12 @@ const $$ = s => document.querySelectorAll(s);
 const fa = n => Number(n).toLocaleString('fa-IR');
 const money = n => fa(n) + ' تومان';
 const catName = k => (CATEGORIES.find(c => c.key === k) || {}).name || k;
+// تصاویر محلی هوش مصنوعی + فالبک به تصویر آنلاین
+const SEED_IDS = new Set(SEED_PRODUCTS.map(s => s.id));
+const pSrc = p => SEED_IDS.has(p.id) ? `img/products/p${p.id}.jpg` : (p.img || '');
+const catSrc = c => `img/categories/${c.key}.jpg`;
+const imgErr = (id, url, seed, cls = '') =>
+  `onerror="this.onerror=null;this.src='${url}'${cls ? `;this.classList.add('${cls}')` : ''}"`;
 
 // --- وضعیت ---
 let products = [...SEED_PRODUCTS];
@@ -47,7 +53,7 @@ function toast(msg, type = 'ok') {
 function renderCategories() {
   $('#catGrid').innerHTML = CATEGORIES.map(c => `
     <button class="cat-card" onclick="filterByCat('${c.key}')">
-      <img src="${c.img}" alt="${c.name}" onerror="this.src='https://picsum.photos/seed/${c.key}/700/500'">
+      <img src="${catSrc(c)}" alt="${c.name}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='${c.img}'">
       <div class="cat-overlay"><span class="cat-icon"><span class="material-symbols-rounded fill">${c.icon}</span></span><h3>${c.name}</h3><p>${c.desc}</p><span class="cat-link">مشاهده محصولات <span class="material-symbols-rounded">arrow_back</span></span></div>
     </button>`).join('');
   $('#catPills').innerHTML = `<button class="pill ${!filters.cat ? 'active' : ''}" onclick="setCat('')">همه</button>` +
@@ -96,7 +102,7 @@ function renderProducts(withSkeleton = false) {
     return `
     <article class="product-card" style="animation-delay:${Math.min(idx * 40, 320)}ms">
       <div class="p-img" onclick="openProduct(${p.id})">
-        <img src="${p.img}" alt="${esc(p.name)}" loading="lazy" decoding="async" onload="this.classList.add('loaded')" onerror="this.src='https://picsum.photos/seed/p${p.id}/800/600';this.classList.add('loaded')">
+        <img src="${pSrc(p)}" alt="${esc(p.name)}" loading="lazy" decoding="async" onload="this.classList.add('loaded')" onerror="this.onerror=null;this.src='${p.img}';this.classList.add('loaded')">
         ${p.badge ? `<span class="p-badge">${esc(p.badge)}</span>` : ''}
         ${off ? `<span class="p-off">-${fa(off)}٪</span>` : ''}
         ${p.stock === 0 ? '<span class="p-out">ناموجود</span>' : ''}
@@ -125,7 +131,7 @@ function renderFlash() {
   const list = allProducts().filter(p => p.old > p.price).slice(0, 3);
   $('#flashProducts').innerHTML = list.map(p => `
     <div class="flash-card" onclick="openProduct(${p.id})">
-      <img src="${p.img}" onerror="this.src='https://picsum.photos/seed/f${p.id}/400/300'">
+      <img src="${pSrc(p)}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='${p.img}'">
       <div><b>${p.name}</b><span>${money(p.price)} <del>${money(p.old)}</del></span></div>
     </div>`).join('');
 }
@@ -180,7 +186,7 @@ function renderCart() {
     const p = findProduct(i.id);
     if (!p) return '';
     return `<div class="cart-item">
-      <img src="${p.img}" onerror="this.src='https://picsum.photos/seed/c${p.id}/200/200'">
+      <img src="${pSrc(p)}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='${p.img}'">
       <div class="ci-info"><b>${p.name}</b><span>${money(p.price)}</span>
         <div class="qty"><button onclick="changeQty(${p.id},-1)">−</button><span>${fa(i.qty)}</span><button onclick="changeQty(${p.id},1)">+</button></div>
       </div>
@@ -214,7 +220,7 @@ function renderWish() {
   if (!wishlist.length) { $('#wishBody').innerHTML = `<div class="empty"><div class="empty-icon"><span class="material-symbols-rounded">favorite</span></div><h3>هنوز چیزی رو دوست نداری</h3><p>روی قلب محصولات کلیک کن تا ذخیره بشن.</p></div>`; return; }
   $('#wishBody').innerHTML = wishlist.map(id => {
     const p = findProduct(id); if (!p) return '';
-    return `<div class="cart-item"><img src="${p.img}" onerror="this.src='https://picsum.photos/seed/w${p.id}/200/200'">
+    return `<div class="cart-item"><img src="${pSrc(p)}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='${p.img}'">
       <div class="ci-info"><b>${p.name}</b><span>${money(p.price)}</span></div>
       <div class="ci-side"><button class="btn btn-primary btn-sm" onclick="addToCart(${p.id})">افزودن</button><button class="del" onclick="toggleWish(${p.id})"><span class="material-symbols-rounded">delete</span></button></div></div>`;
   }).join('');
@@ -228,7 +234,7 @@ function openProduct(id) {
   $('#pmTitle').textContent = p.name;
   $('#productBody').innerHTML = `
     <div class="pd">
-      <div class="pd-img"><img src="${p.img}" onerror="this.src='https://picsum.photos/seed/pd${p.id}/800/600'">${off ? `<span class="p-off">-${fa(off)}٪ تخفیف</span>` : ''}</div>
+      <div class="pd-img"><img src="${pSrc(p)}" decoding="async" onerror="this.onerror=null;this.src='${p.img}'">${off ? `<span class="p-off">-${fa(off)}٪ تخفیف</span>` : ''}</div>
       <div class="pd-info">
         <div class="p-meta"><span>${catName(p.cat)}</span><span>برند: ${p.brand}</span></div>
         <div class="p-rate">${stars(p.rating)} <small>(${fa(p.reviews)} نظر)</small></div>
